@@ -162,3 +162,10 @@ import Testing
     for _ in 0..<120 { got += t.tick(30, listening: true, volume: nil, settings: s) } // unknown volume: no loud warnings
     #expect(got == [.takeBreak(minutes: 60)])
 }
+
+@Test func sittingAtTheLimitIsNotLoud() {
+    var s = HearingSettings(); s.loudVolume = 0.5; s.loudMinutes = 5
+    var t = ListeningTracker(), got: [Reminder] = []
+    for _ in 0..<40 { got += t.tick(30, listening: true, volume: 0.5, settings: s) } // capped right at the limit
+    #expect(got.isEmpty)
+}

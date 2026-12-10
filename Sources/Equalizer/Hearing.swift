@@ -1,3 +1,4 @@
+import AppKit
 import CoreAudio
 import Foundation
 import UserNotifications
@@ -9,6 +10,7 @@ struct HearingSettings: Codable, Equatable {
     var breakMinutes = 60.0  // remind to rest after this much listening without a break
     var loudVolume = 0.75    // output volume (0...1, boost included) that counts as loud
     var loudMinutes = 15.0   // remind after this long at loud volume
+    var capVolume = true     // never let headphone volume go above loudVolume
     var headphones: [String: Bool] = [:] // device UID -> override of the automatic guess
 
     init() {}
@@ -18,6 +20,7 @@ struct HearingSettings: Codable, Equatable {
         breakMinutes = try c.decodeIfPresent(Double.self, forKey: .breakMinutes) ?? d.breakMinutes
         loudVolume = try c.decodeIfPresent(Double.self, forKey: .loudVolume) ?? d.loudVolume
         loudMinutes = try c.decodeIfPresent(Double.self, forKey: .loudMinutes) ?? d.loudMinutes
+        capVolume = try c.decodeIfPresent(Bool.self, forKey: .capVolume) ?? d.capVolume
         headphones = try c.decodeIfPresent([String: Bool].self, forKey: .headphones) ?? [:]
     }
 }
@@ -33,15 +36,32 @@ extension OutputDevice {
                 kAudioDeviceTransportTypeUSB, kAudioDeviceTransportTypeThunderbolt].contains(transport)
     }
 
-    /// The device's own volume 0...1, or nil when it has none (a DAC with a hardware knob).
-    var volume: Double? {
-        for element in [kAudioObjectPropertyElementMain, 1, 2] {
-            var addr = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyVolumeScalar,
-                                                  mScope: kAudioDevicePropertyScopeOutput, mElement: element)
-            var v: Float32 = 0, size = UInt32(MemoryLayout<Float32>.size)
-            if AudioObjectHasProperty(id, &addr), AudioObjectGetPropertyData(id, &addr, 0, nil, &size, &v) == noErr { return Double(v) }
+    /// Volume controls: the master one if the device has it, otherwise each channel (most USB DACs).
+    var volumeElements: [AudioObjectPropertyElement] {
+        [kAudioObjectPropertyElementMain, 1, 2].filter { el in
+            var addr = Self.volumeAddress(el)
+            return AudioObjectHasProperty(id, &addr)
         }
-        return nil
+    }
+
+    static func volumeAddress(_ el: AudioObjectPropertyElement) -> AudioObjectPropertyAddress {
+        AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyVolumeScalar, mScope: kAudioDevicePropertyScopeOutput, mElement: el)
+    }
+
+    /// The device's own volume 0...1 (loudest channel), or nil when it has none (a DAC with a hardware knob).
+    var volume: Double? {
+        let values = volumeElements.compactMap { el -> Double? in
+            var addr = Self.volumeAddress(el), v: Float32 = 0, size = UInt32(MemoryLayout<Float32>.size)
+            return AudioObjectGetPropertyData(id, &addr, 0, nil, &size, &v) == noErr ? Double(v) : nil
+        }
+        return values.max()
+    }
+
+    func setVolume(_ v: Double) {
+        for el in volumeElements {
+            var addr = Self.volumeAddress(el), value = Float32(v)
+            AudioObjectSetPropertyData(id, &addr, 0, nil, UInt32(MemoryLayout<Float32>.size), &value)
+        }
     }
 }
 
@@ -61,7 +81,7 @@ struct ListeningTracker {
             return []
         }
         quiet = 0; session += dt
-        if let volume, volume >= s.loudVolume { loudRun += dt } else { loudRun = 0 }
+        if let volume, volume > s.loudVolume + 0.005 { loudRun += dt } else { loudRun = 0 } // at the limit isn't over it
         var out: [Reminder] = []
         if session >= s.breakMinutes * 60 { out.append(.takeBreak(minutes: Int(session / 60))); session = 0 }
         if loudRun >= s.loudMinutes * 60 { out.append(.tooLoud(minutes: Int(loudRun / 60))); loudRun = 0 }
@@ -79,11 +99,14 @@ final class HearingMonitor {
     private(set) var volume: Double?        // effective, boost included
     private(set) var today = 0.0            // seconds on headphones today
     private(set) var session = 0.0          // seconds since the last break
+    private(set) var notificationsAllowed = true
 
     @ObservationIgnored private let store: Store
     @ObservationIgnored private var tracker = ListeningTracker()
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private let defaults = UserDefaults.standard
+    @ObservationIgnored private var watched: [(AudioObjectID, AudioObjectPropertyAddress, AudioObjectPropertyListenerBlock)] = []
+    @ObservationIgnored private var lastCapNotice = Date.distantPast
     static let interval = 30.0
 
     init(store: Store) {
@@ -94,6 +117,44 @@ final class HearingMonitor {
             MainActor.assumeIsolated { self?.check() }
         }
         check(advance: false)
+        // Re-arm the volume watch whenever the output device changes.
+        var addr = AudioEngine.address(kAudioHardwarePropertyDefaultOutputDevice)
+        AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &addr, .main) { [weak self] _, _ in
+            MainActor.assumeIsolated { self?.watchVolume() }
+        }
+        watchVolume()
+    }
+
+    /// Listens to the current device's volume so the cap reacts the moment you turn it up.
+    private func watchVolume() {
+        for (obj, addr, block) in watched { var a = addr; AudioObjectRemovePropertyListenerBlock(obj, &a, .main, block) }
+        watched = []
+        guard let d = AudioEngine.defaultOutput() else { return }
+        for el in d.volumeElements {
+            var addr = OutputDevice.volumeAddress(el)
+            let block: AudioObjectPropertyListenerBlock = { [weak self] _, _ in MainActor.assumeIsolated { self?.enforce() } }
+            if AudioObjectAddPropertyListenerBlock(d.id, &addr, .main, block) == noErr { watched.append((d.id, addr, block)) }
+        }
+        enforce()
+    }
+
+    /// The volume limit: on headphones, pull the volume back to the limit (Boost counted) and say so once in a while.
+    func enforce() {
+        let s = store.settings, h = s.hearing
+        guard h.enabled, h.capVolume, let d = AudioEngine.defaultOutput(), isHeadphones(d), let v = d.volume else { return }
+        let ceiling = h.loudVolume / pow(10, s.enabled ? s.boost / 20 : 0)
+        volume = min(1.5, v * pow(10, s.enabled ? s.boost / 20 : 0))
+        guard v > ceiling + 0.005 else { return }
+        d.setVolume(ceiling)
+        volume = h.loudVolume
+        Log.write("volume capped: \(Int(v * 100))% -> \(Int(ceiling * 100))% on \(d.name)")
+        if Date().timeIntervalSince(lastCapNotice) > 60 {
+            lastCapNotice = Date()
+            let content = UNMutableNotificationContent()
+            content.title = "Volume limited to \(Int((h.loudVolume * 100).rounded()))%"
+            content.body = "That's your headphone limit. You can change it on the Hearing page."
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "cap", content: content, trigger: nil))
+        }
     }
 
     func isHeadphones(_ d: OutputDevice) -> Bool { store.settings.hearing.headphones[d.uid] ?? d.looksLikeHeadphones }
@@ -102,7 +163,12 @@ final class HearingMonitor {
     var history: [String: Double] { defaults.dictionary(forKey: "listening") as? [String: Double] ?? [:] }
 
     func requestPermission() {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, error in
+            DispatchQueue.main.async { [weak self] in
+                self?.notificationsAllowed = granted
+                Log.write("notifications allowed: \(granted)\(error.map { " (\($0.localizedDescription))" } ?? "")")
+            }
+        }
     }
 
     private func check(advance: Bool = true) {
@@ -111,6 +177,7 @@ final class HearingMonitor {
         onHeadphones = device.map(isHeadphones) ?? false
         volume = device?.volume.map { min(1.5, $0 * pow(10, s.enabled ? s.boost / 20 : 0)) }
         listening = s.hearing.enabled && onHeadphones && !AudioEngine.playingApps().isEmpty
+        enforce()
         guard advance else { return }
 
         if listening {
@@ -164,7 +231,7 @@ struct HearingLine: View {
 
     var body: some View {
         if settings.enabled, hearing.onHeadphones {
-            let loud = (hearing.volume ?? 0) >= settings.loudVolume
+            let loud = (hearing.volume ?? 0) > settings.loudVolume + 0.005
             HStack(spacing: 6) {
                 Image(systemName: loud ? "ear.trianglebadge.exclamationmark" : "headphones")
                     .foregroundStyle(loud ? Color.orange : .secondary)
@@ -189,28 +256,46 @@ struct HearingView: View {
     var body: some View {
         let h = $store.settings.hearing
         Form {
+            if store.settings.hearing.enabled, !hearing.notificationsAllowed {
+                SwiftUI.Section {
+                    Label("macOS is blocking Equalizer's notifications, so reminders can't reach you. Turn on Allow Notifications for Equalizer.",
+                          systemImage: "bell.slash.fill")
+                        .foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                    HStack {
+                        Button("Open Notification Settings") {
+                            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension")!)
+                        }
+                        Button("Check Again") { hearing.requestPermission() }
+                    }
+                }
+            }
             SwiftUI.Section {
                 Toggle("Remind me to protect my hearing", isOn: h.enabled)
                     .onChange(of: store.settings.hearing.enabled) { _, on in if on { hearing.requestPermission() } }
                 Picker("Suggest a break after", selection: h.breakMinutes) {
                     ForEach([30.0, 45, 60, 90, 120], id: \.self) { Text(HearingMonitor.duration($0 * 60)).tag($0) }
                 }
-                LabeledContent("Volume counts as loud above") {
+                Toggle("Don't let headphone volume go above the limit", isOn: h.capVolume)
+                    .onChange(of: store.settings.hearing.capVolume) { hearing.enforce() }
+                LabeledContent(store.settings.hearing.capVolume ? "Volume limit" : "Volume counts as loud above") {
                     HStack {
                         Slider(value: Binding(get: { store.settings.hearing.loudVolume },
                                               set: { store.settings.hearing.loudVolume = ($0 * 20).rounded() / 20 }), in: 0.5...1)
                             .frame(maxWidth: 200)
+                            .onChange(of: store.settings.hearing.loudVolume) { hearing.enforce() }
                         Text("\(Int(store.settings.hearing.loudVolume * 100))%").monospacedDigit().frame(width: 40, alignment: .trailing)
                     }
                 }
-                Picker("Warn after loud listening for", selection: h.loudMinutes) {
-                    ForEach([5.0, 10, 15, 30, 60], id: \.self) { Text(HearingMonitor.duration($0 * 60)).tag($0) }
+                if !store.settings.hearing.capVolume {
+                    Picker("Warn after loud listening for", selection: h.loudMinutes) {
+                        ForEach([5.0, 10, 15, 30, 60], id: \.self) { Text(HearingMonitor.duration($0 * 60)).tag($0) }
+                    }
                 }
                 Button("Send a Test Reminder") { hearing.test() }
             } header: {
                 Text("Reminders")
             } footer: {
-                Text("Only counts time on headphones while something is playing. Pausing for 5 minutes counts as a break. Volume includes Boost. Devices with a hardware volume knob don't report their volume, so only break reminders work for them.")
+                Text("With the limit on, turning the volume past it on headphones pulls it straight back, like the volume limit on an iPhone. Boost counts toward it. Listening time only counts on headphones while something plays; pausing for 5 minutes counts as a break. Devices with only a hardware volume knob can't be limited.")
                     .font(.callout).foregroundStyle(.secondary)
             }
 
