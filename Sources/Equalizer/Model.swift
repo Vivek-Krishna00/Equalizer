@@ -82,6 +82,7 @@ struct Settings: Codable {
     var balance = 0.0                        // -1 left ... +1 right
     var reverbMix = 0.0                      // 0 = off ... 1
     var reverbRoom = 0.55, reverbDamp = 0.5  // 0...1
+    var hearing = HearingSettings()
 
     init() {}
 
@@ -99,6 +100,7 @@ struct Settings: Codable {
         reverbMix = try c.decodeIfPresent(Double.self, forKey: .reverbMix) ?? 0
         reverbRoom = try c.decodeIfPresent(Double.self, forKey: .reverbRoom) ?? d.reverbRoom
         reverbDamp = try c.decodeIfPresent(Double.self, forKey: .reverbDamp) ?? d.reverbDamp
+        hearing = try c.decodeIfPresent(HearingSettings.self, forKey: .hearing) ?? d.hearing
     }
 }
 

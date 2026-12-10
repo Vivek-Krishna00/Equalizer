@@ -9,6 +9,7 @@ A lightweight system-wide equalizer for macOS that lives in the menu bar.
 - Per-app volume, master boost up to +12 dB with a limiter, and left/right balance.
 - Live spectrum analyzer behind the EQ curve, and hold-to-compare (hear the sound without EQ).
 - Built for learning: named frequency ranges, an explanation of whatever band you select, test tones, and a Learn page.
+- Hearing reminders on headphones: break after long listening, warning after loud listening, daily and weekly listening time.
 - Imports headphone corrections from [AutoEQ](https://autoeq.app) (EqualizerAPO ParametricEQ files).
 - No driver or kernel extension. It uses Core Audio process taps (macOS 14.2+).
 

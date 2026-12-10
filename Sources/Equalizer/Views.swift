@@ -278,6 +278,7 @@ struct MenuView: View {
     @Local private var playing: [String] = []
     @Local private var devices: [OutputDevice] = []
     var previewApps: [String]? = nil // snapshot only
+    @Environment(HearingMonitor.self) private var hearing: HearingMonitor?
 
     private var on: Bool { store.settings.enabled }
 
@@ -292,6 +293,10 @@ struct MenuView: View {
         VStack(alignment: .leading, spacing: 0) {
             header.padding(.bottom, 14)
             master.padding(.bottom, 14).opacity(on ? 1 : 0.5).disabled(!on)
+            if let hearing, hearing.onHeadphones, store.settings.hearing.enabled {
+                HearingLine(hearing: hearing, settings: store.settings.hearing).padding(.bottom, 14)
+                    .onTapGesture { openEditor(.hearing) }
+            }
 
             if let error = engine.error {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
@@ -679,7 +684,7 @@ struct LEDFader: View {
 // MARK: - Editor window
 
 enum Section: Hashable {
-    case profile(UUID), devices, apps, learn
+    case profile(UUID), devices, apps, learn, hearing
 }
 
 /// Which editor page is showing; shared so the popover can open a specific one.
@@ -692,6 +697,7 @@ final class Nav {
 struct EditorView: View {
     @Bindable var store: Store
     let engine: AudioEngine
+    @Environment(HearingMonitor.self) private var hearing: HearingMonitor?
     @Bindable private var nav = Nav.shared
     private var selection: Section? {
         get { nav.section }
@@ -708,6 +714,7 @@ struct EditorView: View {
             List(selection: $nav.section) {
                 SwiftUI.Section {
                     Label("Learn", systemImage: "graduationcap").tag(Section.learn)
+                    Label("Hearing", systemImage: "ear").tag(Section.hearing)
                 }
                 SwiftUI.Section("Profiles") {
                     ForEach(store.settings.profiles) { p in
@@ -756,6 +763,7 @@ struct EditorView: View {
                 }
             case .apps: AppsView(store: store)
             case .learn: LearnView(store: store, engine: engine) { selection = .profile($0) }
+            case .hearing: if let hearing { HearingView(store: store, hearing: hearing) }
             default: DevicesView(store: store, engine: engine)
             }
         }

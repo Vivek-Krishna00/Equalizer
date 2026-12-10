@@ -11,7 +11,8 @@ struct OutputDevice: Identifiable, Hashable {
     var isVirtual: Bool { [kAudioDeviceTransportTypeAggregate, kAudioDeviceTransportTypeVirtual].contains(transport) }
 
     var symbol: String {
-        switch transport {
+        if name.localizedCaseInsensitiveContains("headphone") { return "headphones" }
+        return switch transport {
         case kAudioDeviceTransportTypeBuiltIn: "laptopcomputer"
         case kAudioDeviceTransportTypeBluetooth, kAudioDeviceTransportTypeBluetoothLE: "headphones"
         case kAudioDeviceTransportTypeUSB, kAudioDeviceTransportTypeThunderbolt: "hifispeaker"

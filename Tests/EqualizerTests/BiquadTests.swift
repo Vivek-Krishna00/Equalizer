@@ -144,3 +144,21 @@ import Testing
     off.process(&dry, frames: 1, ch: 2)
     #expect(dry == [0.3, -0.3])                               // off means untouched
 }
+
+@Test func listeningReminders() {
+    var s = HearingSettings(); s.breakMinutes = 60; s.loudVolume = 0.75; s.loudMinutes = 15
+    var t = ListeningTracker(), got: [Reminder] = []
+    // 14.5 min loud, then 1 minute quiet volume: the loud run resets, no warning.
+    for _ in 0..<29 { got += t.tick(30, listening: true, volume: 0.9, settings: s) }
+    got += t.tick(60, listening: true, volume: 0.4, settings: s)
+    #expect(got.isEmpty)
+    // Another 15 min loud: one warning.
+    for _ in 0..<30 { got += t.tick(30, listening: true, volume: 0.9, settings: s) }
+    #expect(got == [.tooLoud(minutes: 15)])
+    // A 5-minute pause counts as a break: the hour starts over.
+    for _ in 0..<10 { got += t.tick(30, listening: false, volume: nil, settings: s) }
+    #expect(t.session == 0)
+    got = []
+    for _ in 0..<120 { got += t.tick(30, listening: true, volume: nil, settings: s) } // unknown volume: no loud warnings
+    #expect(got == [.takeBreak(minutes: 60)])
+}

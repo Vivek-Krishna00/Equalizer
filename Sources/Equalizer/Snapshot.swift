@@ -21,11 +21,13 @@ enum Snapshot {
         preview.settings.profiles[1].bands.insert(Band(type: .lowCut, freq: 25, q: 0.7), at: 0)
         preview.settings.profiles[1].bands[5].enabled = false
         let store = preview
+        let hearing = HearingMonitor(store: preview)
         DispatchQueue.main.async {
             let editor = CGSize(width: 860, height: 580)
-            func page(_ s: Section) -> () -> AnyView { { AnyView(EditorView(store: store, engine: engine, initial: s)) } }
+            func page(_ s: Section) -> () -> AnyView { { AnyView(EditorView(store: store, engine: engine, initial: s).environment(hearing)) } }
             let shots: [(String, () -> AnyView, CGSize)] = [
-                ("menu", { AnyView(MenuView(store: store, engine: engine, previewApps: ["com.google.Chrome", music])) }, CGSize(width: 340, height: 0)),
+                ("menu", { AnyView(MenuView(store: store, engine: engine, previewApps: ["com.google.Chrome", music]).environment(hearing)) }, CGSize(width: 340, height: 0)),
+                ("editor-hearing", page(.hearing), CGSize(width: 860, height: 1100)),
                 ("editor-devices", page(.devices), editor),
                 ("editor-apps", page(.apps), editor),
                 ("editor-graphic", page(.profile(store.settings.profiles[2].id)), editor),
