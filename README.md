@@ -18,6 +18,13 @@ A lightweight system-wide equalizer for macOS that lives in the menu bar.
 Needs the Swift 6 toolchain. The Xcode Command Line Tools are enough.
 
 ```sh
+./build.sh install   # build, copy to /Applications and open
+./build.sh dmg       # build Equalizer.dmg to share (drag-to-Applications installer)
+```
+
+The app icon is drawn in code: `swift tools/make-icon.swift Resources/AppIcon.icns`.
+
+```sh
 ./build.sh          # builds and ad-hoc signs Equalizer.app
 open Equalizer.app
 swift test          # DSP checks

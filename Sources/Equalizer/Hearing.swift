@@ -178,7 +178,7 @@ final class HearingMonitor {
             let device = AudioEngine.defaultOutput()
             let deviceVolume = device?.volume
             let playing = !AudioEngine.playingApps().isEmpty
-            await MainActor.run { self?.count(device: device, deviceVolume: deviceVolume, playing: playing, advance: advance) }
+            await self?.count(device: device, deviceVolume: deviceVolume, playing: playing, advance: advance)
         }
     }
 

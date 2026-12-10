@@ -5,6 +5,9 @@
     <key>CFBundleIdentifier</key><string>dev.local.Equalizer</string>
     <key>CFBundleName</key><string>Equalizer</string>
     <key>CFBundleDisplayName</key><string>Equalizer</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.music</string>
+    <key>NSHumanReadableCopyright</key><string>Personal build</string>
     <key>CFBundleExecutable</key><string>Equalizer</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>1.0</string>
