@@ -111,6 +111,7 @@ final class HearingMonitor {
 
     init(store: Store) {
         self.store = store
+        UNUserNotificationCenter.current().delegate = ShowWhileActive.shared
         today = history[Self.day(Date())] ?? 0
         if store.settings.hearing.enabled, !CommandLine.arguments.contains("--snapshot") { requestPermission() }
         timer = Timer.scheduledTimer(withTimeInterval: Self.interval, repeats: true) { [weak self] _ in
@@ -207,7 +208,9 @@ final class HearingMonitor {
             content.body = "Loud for \(m) minutes on \(device). Turning it down a few steps protects your hearing; you'll adjust to it in a minute."
         }
         content.sound = .default
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)) { error in
+            DispatchQueue.main.async { Log.write("reminder \(content.title): \(error.map { "failed: \($0.localizedDescription)" } ?? "delivered")") }
+        }
     }
 
     static func day(_ d: Date) -> String {
@@ -347,5 +350,14 @@ struct HearingView: View {
             Text("Total \(HearingMonitor.duration(values.reduce(0, +))) this week").font(.callout).foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// macOS drops banners from the app you're using unless asked; the popover and editor count as "using".
+final class ShowWhileActive: NSObject, UNUserNotificationCenterDelegate, @unchecked Sendable {
+    static let shared = ShowWhileActive()
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) {
+        done([.banner, .sound, .list])
     }
 }
