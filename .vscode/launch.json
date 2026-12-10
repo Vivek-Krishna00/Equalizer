@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:Equilizer}",
+            "name": "Debug Equalizer",
+            "target": "Equalizer",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug Equalizer"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:Equilizer}",
+            "name": "Release Equalizer",
+            "target": "Equalizer",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release Equalizer"
+        }
+    ]
+}

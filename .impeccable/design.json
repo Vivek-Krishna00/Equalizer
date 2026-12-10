@@ -1,0 +1,393 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T16:56:51.069726+00:00",
+  "title": "Design System: Equalizer",
+  "extensions": {
+    "colorMeta": {
+      "label-blue": {
+        "role": "primary",
+        "displayName": "Label Blue",
+        "canonical": "Color.blue",
+        "tonalRamp": [
+          "oklch(15% 0.057 255)",
+          "oklch(27% 0.091 255)",
+          "oklch(39% 0.125 255)",
+          "oklch(51% 0.159 255)",
+          "oklch(63% 0.147 255)",
+          "oklch(75% 0.113 255)",
+          "oklch(86% 0.082 255)",
+          "oklch(95% 0.057 255)"
+        ]
+      },
+      "label-orange": {
+        "role": "primary",
+        "displayName": "Label Orange",
+        "canonical": "Color.orange",
+        "tonalRamp": [
+          "oklch(15% 0.057 60)",
+          "oklch(27% 0.091 60)",
+          "oklch(39% 0.125 60)",
+          "oklch(51% 0.159 60)",
+          "oklch(63% 0.147 60)",
+          "oklch(75% 0.113 60)",
+          "oklch(86% 0.082 60)",
+          "oklch(95% 0.057 60)"
+        ]
+      },
+      "label-pink": {
+        "role": "primary",
+        "displayName": "Label Pink",
+        "canonical": "Color.pink",
+        "tonalRamp": [
+          "oklch(15% 0.057 15)",
+          "oklch(27% 0.091 15)",
+          "oklch(39% 0.125 15)",
+          "oklch(51% 0.159 15)",
+          "oklch(63% 0.147 15)",
+          "oklch(75% 0.113 15)",
+          "oklch(86% 0.082 15)",
+          "oklch(95% 0.057 15)"
+        ]
+      },
+      "label-purple": {
+        "role": "primary",
+        "displayName": "Label Purple",
+        "canonical": "Color.purple",
+        "tonalRamp": [
+          "oklch(15% 0.057 310)",
+          "oklch(27% 0.091 310)",
+          "oklch(39% 0.125 310)",
+          "oklch(51% 0.159 310)",
+          "oklch(63% 0.147 310)",
+          "oklch(75% 0.113 310)",
+          "oklch(86% 0.082 310)",
+          "oklch(95% 0.057 310)"
+        ]
+      },
+      "label-green": {
+        "role": "primary",
+        "displayName": "Label Green",
+        "canonical": "Color.green",
+        "tonalRamp": [
+          "oklch(15% 0.057 145)",
+          "oklch(27% 0.091 145)",
+          "oklch(39% 0.125 145)",
+          "oklch(51% 0.159 145)",
+          "oklch(63% 0.147 145)",
+          "oklch(75% 0.113 145)",
+          "oklch(86% 0.082 145)",
+          "oklch(95% 0.057 145)"
+        ]
+      },
+      "label-teal": {
+        "role": "primary",
+        "displayName": "Label Teal",
+        "canonical": "Color.teal",
+        "tonalRamp": [
+          "oklch(15% 0.057 220)",
+          "oklch(27% 0.091 220)",
+          "oklch(39% 0.125 220)",
+          "oklch(51% 0.159 220)",
+          "oklch(63% 0.147 220)",
+          "oklch(75% 0.113 220)",
+          "oklch(86% 0.082 220)",
+          "oklch(95% 0.057 220)"
+        ]
+      },
+      "label-indigo": {
+        "role": "primary",
+        "displayName": "Label Indigo",
+        "canonical": "Color.indigo",
+        "tonalRamp": [
+          "oklch(15% 0.057 280)",
+          "oklch(27% 0.091 280)",
+          "oklch(39% 0.125 280)",
+          "oklch(51% 0.159 280)",
+          "oklch(63% 0.147 280)",
+          "oklch(75% 0.113 280)",
+          "oklch(86% 0.082 280)",
+          "oklch(95% 0.057 280)"
+        ]
+      },
+      "label-red": {
+        "role": "primary",
+        "displayName": "Label Red",
+        "canonical": "Color.red",
+        "tonalRamp": [
+          "oklch(15% 0.057 28)",
+          "oklch(27% 0.091 28)",
+          "oklch(39% 0.125 28)",
+          "oklch(51% 0.159 28)",
+          "oklch(63% 0.147 28)",
+          "oklch(75% 0.113 28)",
+          "oklch(86% 0.082 28)",
+          "oklch(95% 0.057 28)"
+        ]
+      },
+      "label-mint": {
+        "role": "primary",
+        "displayName": "Label Mint",
+        "canonical": "Color.mint",
+        "tonalRamp": [
+          "oklch(15% 0.057 185)",
+          "oklch(27% 0.091 185)",
+          "oklch(39% 0.125 185)",
+          "oklch(51% 0.159 185)",
+          "oklch(63% 0.147 185)",
+          "oklch(75% 0.113 185)",
+          "oklch(86% 0.082 185)",
+          "oklch(95% 0.057 185)"
+        ]
+      },
+      "label-yellow": {
+        "role": "primary",
+        "displayName": "Label Yellow",
+        "canonical": "Color.yellow",
+        "tonalRamp": [
+          "oklch(15% 0.057 90)",
+          "oklch(27% 0.091 90)",
+          "oklch(39% 0.125 90)",
+          "oklch(51% 0.159 90)",
+          "oklch(63% 0.147 90)",
+          "oklch(75% 0.113 90)",
+          "oklch(86% 0.082 90)",
+          "oklch(95% 0.057 90)"
+        ]
+      },
+      "flat-graphite": {
+        "role": "neutral",
+        "displayName": "Flat Graphite",
+        "canonical": "Color.gray",
+        "tonalRamp": [
+          "oklch(15% 0.003 285)",
+          "oklch(27% 0.005 285)",
+          "oklch(39% 0.007 285)",
+          "oklch(51% 0.009 285)",
+          "oklch(63% 0.009 285)",
+          "oklch(75% 0.007 285)",
+          "oklch(86% 0.005 285)",
+          "oklch(95% 0.003 285)"
+        ]
+      },
+      "control-background": {
+        "role": "neutral",
+        "displayName": "Control Background",
+        "canonical": "NSColor.controlBackgroundColor",
+        "tonalRamp": [
+          "oklch(15% 0.003 0)",
+          "oklch(27% 0.005 0)",
+          "oklch(39% 0.007 0)",
+          "oklch(51% 0.009 0)",
+          "oklch(63% 0.009 0)",
+          "oklch(75% 0.007 0)",
+          "oklch(86% 0.005 0)",
+          "oklch(95% 0.003 0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": ".headline: popover title only."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default: editor rows, sidebar, band grid."
+      },
+      "callout": {
+        "displayName": "Callout",
+        "purpose": ".callout: chips, helper text, Used by line."
+      },
+      "subheadline": {
+        "displayName": "Subheadline",
+        "purpose": ".subheadline: device name under popover title."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": ".caption: popover state caption, grid headers."
+      },
+      "readout": {
+        "displayName": "Readout",
+        "purpose": "Selected band Hz/dB in the plot, tinted; 10pt compact."
+      },
+      "axis-label": {
+        "displayName": "Axis Label",
+        "purpose": "Frequency and dB labels; 9pt compact."
+      }
+    },
+    "shadows": [],
+    "motion": [],
+    "swiftui": {
+      "plotInk": {
+        "ground": 0.035,
+        "frame": 0.08,
+        "decade": 0.05,
+        "dbMinor": 0.06,
+        "zero": 0.16
+      },
+      "tintOpacity": {
+        "curveFill": 0.14,
+        "stem": 0.35,
+        "stemSelected": 0.7,
+        "chipCurrent": 0.18,
+        "chipHover(primary)": 0.06
+      },
+      "eqAxis": {
+        "minHz": 20,
+        "maxHz": 20000,
+        "scale": "log",
+        "rangeDB": 15,
+        "verticalInset": 8,
+        "gridDB": [
+          -12,
+          -6,
+          0,
+          6,
+          12
+        ],
+        "gridHz": [
+          100,
+          1000,
+          10000
+        ],
+        "dragSnapDB": 0.5,
+        "graphicLimitDB": 12,
+        "parametricLimitDB": 15
+      },
+      "eqGeometry": {
+        "compact": {
+          "height": 132,
+          "labelBand": 14,
+          "knobRadius": 4.5,
+          "curveWidth": 1.75
+        },
+        "full": {
+          "height": 300,
+          "labelBand": 18,
+          "knobRadius": 6,
+          "curveWidth": 2
+        },
+        "stemWidth": 3,
+        "ringWidth": 1.75,
+        "ringWidthSelected": 2.5
+      },
+      "states": {
+        "offOpacity": 0.45,
+        "lockedProfile": "Flat"
+      },
+      "tintPalette": [
+        "blue",
+        "orange",
+        "pink",
+        "purple",
+        "green",
+        "teal",
+        "indigo",
+        "red",
+        "mint",
+        "yellow"
+      ],
+      "tintAssignment": "palette[(index - 1) mod 10]; Flat = gray"
+    }
+  },
+  "components": [
+    {
+      "name": "EQ Surface",
+      "kind": "custom",
+      "refersTo": "eq-surface-compact",
+      "description": "Signature: curve and band faders on one log frequency axis, tinted by the profile's label colour.",
+      "html": "<div class=\"ds-eq\"><svg viewBox=\"0 0 296 118\" width=\"296\" height=\"118\"><line class=\"grid\" x1=\"0\" y1=\"34\" x2=\"296\" y2=\"34\"/><line class=\"zero\" x1=\"0\" y1=\"59\" x2=\"296\" y2=\"59\"/><line class=\"grid\" x1=\"0\" y1=\"84\" x2=\"296\" y2=\"84\"/><path class=\"area\" d=\"M0 59 C30 50 50 30 70 32 S110 50 150 57 S250 59 296 59 Z\"/><path class=\"curve\" d=\"M0 55 C30 50 50 30 70 32 S110 50 150 57 S250 59 296 59\"/><line class=\"stem sel\" x1=\"66\" y1=\"59\" x2=\"66\" y2=\"33\"/><circle class=\"knob\" cx=\"66\" cy=\"33\" r=\"4.5\" stroke-width=\"2.5\"/><line class=\"stem\" x1=\"110\" y1=\"59\" x2=\"110\" y2=\"48\"/><circle class=\"knob\" cx=\"110\" cy=\"48\" r=\"4.5\"/><circle class=\"knob\" cx=\"180\" cy=\"59\" r=\"4.5\"/><circle class=\"knob\" cx=\"240\" cy=\"59\" r=\"4.5\"/><text class=\"readout\" x=\"66\" y=\"20\" text-anchor=\"middle\">64 Hz  +5.0 dB</text></svg></div>",
+      "css": ".ds-eq{position:relative;width:296px;height:118px;border-radius:8px;background:rgba(0,0,0,.035);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);overflow:hidden}.ds-eq svg{position:absolute;inset:0}.ds-eq .zero{stroke:rgba(0,0,0,.16)}.ds-eq .grid{stroke:rgba(0,0,0,.06)}.ds-eq .curve{fill:none;stroke:#007AFF;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.ds-eq .area{fill:rgba(0,122,255,.14)}.ds-eq .stem{stroke:rgba(0,122,255,.35);stroke-width:3;stroke-linecap:round}.ds-eq .knob{fill:#fff;stroke:#007AFF;stroke-width:1.75}.ds-eq .knob:hover{stroke-width:2.5}.ds-eq .stem.sel{stroke:rgba(0,122,255,.7)}.ds-eq .readout{font:500 10px -apple-system, 'SF Pro Text', system-ui, sans-serif;font-variant-numeric:tabular-nums;fill:#007AFF}"
+    },
+    {
+      "name": "Profile Chip",
+      "kind": "chip",
+      "refersTo": "profile-chip",
+      "description": "Popover profile selector: label dot and name; hover washes primary at 0.06.",
+      "html": "<button class=\"ds-chip\"><i style=\"background:#FF9500\"></i>Treble Boost</button>",
+      "css": ".ds-chip{display:flex;align-items:center;gap:6px;width:140px;padding:5px 8px;border-radius:6px;font:400 12px -apple-system, 'SF Pro Text', system-ui, sans-serif;color:#1d1d1f;background:transparent;border:0;cursor:default}.ds-chip:hover{background:rgba(0,0,0,.06)}.ds-chip:focus-visible{outline:2px solid #007AFF;outline-offset:1px}.ds-chip i{width:7px;height:7px;border-radius:50%;display:block}"
+    },
+    {
+      "name": "Profile Chip (current)",
+      "kind": "chip",
+      "refersTo": "profile-chip-current",
+      "description": "The current profile: its tint at 0.18 behind a semibold name.",
+      "html": "<button class=\"ds-chip ds-chip-current\"><i style=\"background:#007AFF\"></i>Bass Boost</button>",
+      "css": ".ds-chip{display:flex;align-items:center;gap:6px;width:140px;padding:5px 8px;border-radius:6px;font:400 12px -apple-system, 'SF Pro Text', system-ui, sans-serif;color:#1d1d1f;background:transparent;border:0;cursor:default}.ds-chip:hover{background:rgba(0,0,0,.06)}.ds-chip:focus-visible{outline:2px solid #007AFF;outline-offset:1px}.ds-chip i{width:7px;height:7px;border-radius:50%;display:block}.ds-chip-current,.ds-chip-current:hover{background:rgba(0,122,255,.18);font-weight:600}"
+    },
+    {
+      "name": "Bordered Button (small)",
+      "kind": "button",
+      "description": "Stock macOS .bordered button at small control size, e.g. Edit Profiles…",
+      "html": "<button class=\"ds-btn\">Edit Profiles…</button>",
+      "css": ".ds-btn{font:400 11px -apple-system, 'SF Pro Text', system-ui, sans-serif;padding:2px 8px;border-radius:5px;border:0;background:rgba(0,0,0,.08);color:#1d1d1f}.ds-btn:hover{background:rgba(0,0,0,.12)}.ds-btn:active{background:rgba(0,0,0,.18)}.ds-btn:focus-visible{outline:3px solid rgba(0,122,255,.5)}"
+    },
+    {
+      "name": "Mode Segmented Control",
+      "kind": "nav",
+      "description": "Toolbar principal Graphic | Parametric picker (.segmented).",
+      "html": "<div class=\"ds-seg\"><button class=\"on\">Graphic</button><button>Parametric</button></div>",
+      "css": ".ds-seg{display:inline-flex;padding:1px;border-radius:6px;background:rgba(0,0,0,.06)}.ds-seg button{font:400 12px -apple-system, 'SF Pro Text', system-ui, sans-serif;border:0;background:transparent;padding:2px 12px;border-radius:5px;color:#1d1d1f}.ds-seg button.on{background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.08)}.ds-seg button:focus-visible{outline:2px solid #007AFF}"
+    },
+    {
+      "name": "Sidebar Profile Row",
+      "kind": "nav",
+      "description": "Editor sidebar row: 8pt tint dot and profile name; selection uses the system list highlight.",
+      "html": "<div class=\"ds-side\"><div class=\"ds-row\"><i style=\"background:#8E8E93\"></i>Flat</div><div class=\"ds-row sel\"><i style=\"background:#007AFF\"></i>Bass Boost</div></div>",
+      "css": ".ds-side{width:190px;font:400 13px -apple-system, 'SF Pro Text', system-ui, sans-serif;color:#1d1d1f}.ds-row{display:flex;gap:8px;align-items:center;padding:4px 10px;border-radius:6px}.ds-row i{width:8px;height:8px;border-radius:50%}.ds-row:hover{background:rgba(0,0,0,.04)}.ds-row.sel{background:rgba(0,0,0,.1);font-weight:600}"
+    },
+    {
+      "name": "Band Grid Number Field",
+      "kind": "input",
+      "description": "Trailing-aligned tabular number field (72pt) with a secondary unit column.",
+      "html": "<label class=\"ds-num\"><input value=\"+5.0\"><span>dB</span></label>",
+      "css": ".ds-num{display:inline-flex;gap:4px;align-items:center;font:400 13px -apple-system, 'SF Pro Text', system-ui, sans-serif}.ds-num input{width:72px;text-align:right;font:inherit;font-variant-numeric:tabular-nums;border:1px solid rgba(0,0,0,.15);padding:2px 4px;background:#fff}.ds-num input:focus-visible{outline:3px solid rgba(0,122,255,.5)}.ds-num span{width:20px;color:rgba(0,0,0,.5)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Pressed Record",
+    "overview": "**Creative North Star: \"The Pressed Record\"**\n\nEvery profile is a record with its own label colour, and the curve is its groove. The app is otherwise pure macOS: system materials, SF Pro text styles, grouped Forms, a NavigationSplitView, a segmented control in the toolbar. The only invented object is the EQ surface, where the combined response curve and the band faders share one logarithmic frequency axis, so what you hear and what you drag are the same picture.\n\nDensity is light: the popover is a single glanceable column (header, curve, caption, chips, footer), and the editor puts the same surface at full size with aligned tabular columns beneath. Colour belongs to profiles and to nothing else; every ground is a neutral system colour that follows light and dark appearance.",
+    "keyCharacteristics": [
+      "One label colour per profile, drawn from the system palette by list position; Flat is neutral graphite.",
+      "One frequency axis (20 Hz to 20 kHz, log) and one gain scale (±15 dB) everywhere the curve appears.",
+      "Band stems inside the plot are the faders; fader length is the exact gain.",
+      "Tabular numerals for every value: axis labels, readout, band grid, preamp.",
+      "Standard HIG controls for everything that is not the curve."
+    ],
+    "rules": [
+      {
+        "name": "The Label Colour Rule",
+        "body": "A profile's tint appears only on things that belong to that profile: its curve, its faders, its readout, its dot, its current chip. Never on chrome, headers, buttons or grounds.",
+        "section": "colors"
+      },
+      {
+        "name": "The Graphite Flat Rule",
+        "body": "Flat is always `Color.gray`, regardless of position. It is the reference, not a record.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every number on screen uses `.monospacedDigit()`. Gains are signed (`%+.1f dB`).",
+        "section": "typography"
+      },
+      {
+        "name": "The Ink Ladder Rule",
+        "body": "The plot is built from primary-ink opacities only: ground 0.035, frame hairline 0.08, decade verticals 0.05, ±6/±12 dB lines 0.06, the 0 dB line 0.16. Tint enters only with the sound itself: curve fill 0.14, stems 0.35 (0.7 when selected).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** take a profile's colour from `Store.tint(_:)`; never hard-code a tint per view.",
+      "**Do** keep the EQ surface's axis and gain scale identical wherever it appears; only line weights, knob radius and label sizes change in compact.",
+      "**Do** set every number with `.monospacedDigit()` and sign gains.",
+      "**Do** use stock SwiftUI controls, text styles and system colours for everything that is not the curve.",
+      "**Do** dim an inactive surface (0.45) rather than hiding it, so the shape of the sound stays visible."
+    ],
+    "donts": [
+      "**Don't** put a profile tint on chrome, buttons, headers or backgrounds (The Label Colour Rule).",
+      "**Don't** draw a separate slider bank beside the curve; the stems are the faders.",
+      "**Don't** give Flat a palette colour.",
+      "**Don't** add shadows or custom materials; depth is system materials plus the ink ladder."
+    ]
+  }
+}
