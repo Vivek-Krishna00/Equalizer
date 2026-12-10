@@ -86,6 +86,11 @@ struct Settings: Codable {
 
     init() {}
 
+    /// The profile for `id`, falling back to Flat.
+    func profile(_ id: UUID?) -> Profile {
+        profiles.first { $0.id == id } ?? profiles.first { $0.id == Profile.flatID } ?? Profile.presets[0]
+    }
+
     /// Tolerates fields added in later versions, so an older settings file never resets to defaults.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -124,9 +129,7 @@ final class Store {
         settings = (try? JSONDecoder().decode(Settings.self, from: Data(contentsOf: Self.url))) ?? Settings()
     }
 
-    func profile(_ id: UUID?) -> Profile {
-        settings.profiles.first { $0.id == id } ?? settings.profiles.first { $0.id == Profile.flatID } ?? Profile.presets[0]
-    }
+    func profile(_ id: UUID?) -> Profile { settings.profile(id) }
 
     /// Debounced so slider drags don't hit the disk 60 times a second.
     private func scheduleSave() {

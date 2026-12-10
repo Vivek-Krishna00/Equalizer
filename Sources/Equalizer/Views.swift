@@ -56,7 +56,7 @@ struct EQSurface: View {
             let plot = CGSize(width: geo.size.width, height: geo.size.height - labelBand)
             Group {
                 if let engine {
-                    TimelineView(.animation(minimumInterval: 1 / 30)) { _ in
+                    TimelineView(.animation(minimumInterval: 1 / 30, paused: !engine.running)) { _ in
                         Canvas { ctx, _ in draw(&ctx, plot, spectrum: engine.running ? engine.spectrum.update() : nil) }
                     }
                     .onAppear { engine.watchers += 1 }
@@ -427,10 +427,15 @@ struct MenuView: View {
         .font(.caption)
     }
 
+    /// Queries Core Audio off the main thread: it can stall when the audio system is busy.
     private func refresh() {
-        devices = AudioEngine.outputDevices().filter { !$0.isVirtual || $0.uid == engine.device?.uid }
-            .sorted { a, _ in a.uid == engine.device?.uid }
-        playing = previewApps ?? AudioEngine.playingApps()
+        let current = engine.device?.uid, preview = previewApps
+        Task.detached {
+            let all = AudioEngine.outputDevices().filter { !$0.isVirtual || $0.uid == current }
+            let found = all.filter { $0.uid == current } + all.filter { $0.uid != current } // current device first
+            let apps = preview ?? AudioEngine.playingApps()
+            await MainActor.run { devices = found; playing = apps }
+        }
     }
 
     private var header: some View {

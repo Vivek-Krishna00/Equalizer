@@ -172,12 +172,21 @@ final class HearingMonitor {
         }
     }
 
+    /// Queries Core Audio off the main thread (it can stall when the audio system is busy), then counts.
     private func check(advance: Bool = true) {
+        Task.detached { [weak self] in
+            let device = AudioEngine.defaultOutput()
+            let deviceVolume = device?.volume
+            let playing = !AudioEngine.playingApps().isEmpty
+            await MainActor.run { self?.count(device: device, deviceVolume: deviceVolume, playing: playing, advance: advance) }
+        }
+    }
+
+    private func count(device: OutputDevice?, deviceVolume: Double?, playing: Bool, advance: Bool) {
         let s = store.settings
-        let device = AudioEngine.defaultOutput()
         onHeadphones = device.map(isHeadphones) ?? false
-        volume = device?.volume.map { min(1.5, $0 * pow(10, s.enabled ? s.boost / 20 : 0)) }
-        listening = s.hearing.enabled && onHeadphones && !AudioEngine.playingApps().isEmpty
+        volume = deviceVolume.map { min(1.5, $0 * pow(10, s.enabled ? s.boost / 20 : 0)) }
+        listening = s.hearing.enabled && onHeadphones && playing
         enforce()
         guard advance else { return }
 
