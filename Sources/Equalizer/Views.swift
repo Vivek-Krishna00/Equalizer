@@ -408,19 +408,21 @@ struct MenuView: View {
             }
             HStack(spacing: 10) {
                 Text("Reverb").foregroundStyle(.secondary).frame(width: 52, alignment: .leading)
-                Picker("Room", selection: Binding(get: { Room.matching(store.settings) }, set: { r in
-                    guard let r else { return }
-                    store.settings.reverbRoom = r.size; store.settings.reverbDamp = r.damping
-                    if store.settings.reverbMix == 0 { store.settings.reverbMix = 0.2 }
-                })) {
-                    ForEach(Room.all) { Text($0.name).tag(Optional($0)) }
-                    if Room.matching(store.settings) == nil { Text("Custom").tag(Room?.none) }
+                Picker("Room", selection: Binding(get: { store.settings.reverbChoice },
+                                                  set: { store.settings.chooseReverb($0) })) {
+                    Text("Off").tag("Off")
+                    Divider()
+                    ForEach(Room.all) { Text($0.name).tag($0.name) }
+                    if store.settings.reverbChoice == "Custom" { Text("Custom").tag("Custom") }
                 }
                 .labelsHidden().controlSize(.mini).fixedSize()
-                .help(Room.matching(store.settings)?.about ?? "")
-                Slider(value: $store.settings.reverbMix, in: 0...0.6).labelsHidden().controlSize(.mini)
-                    .help("How much of the room you hear. Off at the far left.")
-                Text(store.settings.reverbMix == 0 ? "Off" : String(format: "%.0f%%", store.settings.reverbMix / 0.6 * 100))
+                .help(store.settings.reverbMix == 0 ? "Pick a room to add its echoes"
+                      : Room.matching(store.settings)?.about ?? "")
+                Slider(value: Binding(get: { store.settings.reverbMix },
+                                      set: { store.settings.reverbMix = $0 < 0.01 ? 0 : $0 }), in: 0...Room.maxMix)
+                    .labelsHidden().controlSize(.mini)
+                    .help("How much of the room you hear. All the way left is off.")
+                Text(store.settings.reverbMix == 0 ? "Off" : String(format: "%.0f%%", store.settings.reverbMix / Room.maxMix * 100))
                     .monospacedDigit().frame(width: 58, alignment: .trailing)
             }
         }

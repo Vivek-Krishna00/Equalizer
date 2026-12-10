@@ -294,17 +294,31 @@ struct LearnView: View {
 
 /// Reverb starting points: how big the room is and how much its surfaces soak up treble.
 struct Room: Identifiable, Hashable {
-    let name: String, size: Double, damping: Double, about: String
+    /// `mix` is how much of the room a preset starts with; bigger spaces are heard more.
+    let name: String, size: Double, damping: Double, mix: Double, about: String
     var id: String { name }
 
     static let all = [
-        Room(name: "Small Room", size: 0.3, damping: 0.6, about: "A furnished room: short, soft echoes that add closeness."),
-        Room(name: "Studio", size: 0.55, damping: 0.5, about: "A treated live room: a touch of space without washing things out."),
-        Room(name: "Hall", size: 0.8, damping: 0.35, about: "A concert hall: long, smooth decay. Great for orchestral and acoustic music."),
-        Room(name: "Cathedral", size: 0.95, damping: 0.15, about: "Stone and glass: bright echoes that ring for seconds."),
+        Room(name: "Small Room", size: 0.3, damping: 0.6, mix: 0.12, about: "A furnished room: short, soft echoes that add closeness."),
+        Room(name: "Studio", size: 0.55, damping: 0.5, mix: 0.2, about: "A treated live room: a touch of space without washing things out."),
+        Room(name: "Hall", size: 0.8, damping: 0.35, mix: 0.3, about: "A concert hall: long, smooth decay. Great for orchestral and acoustic music."),
+        Room(name: "Cathedral", size: 0.95, damping: 0.15, mix: 0.42, about: "Stone and glass: bright echoes that ring for seconds."),
     ]
+    static let maxMix = 0.6
 
     static func matching(_ s: Settings) -> Room? {
         all.first { abs($0.size - s.reverbRoom) < 0.01 && abs($0.damping - s.reverbDamp) < 0.01 }
+    }
+}
+
+extension Settings {
+    /// What the reverb picker shows: Off, a room, or Custom once the room was changed some other way.
+    var reverbChoice: String { reverbMix == 0 ? "Off" : Room.matching(self)?.name ?? "Custom" }
+
+    /// Picking a room sets its character and its usual amount; the slider then fine-tunes the amount.
+    mutating func chooseReverb(_ name: String) {
+        if name == "Off" { reverbMix = 0; return }
+        guard let r = Room.all.first(where: { $0.name == name }) else { return }
+        (reverbRoom, reverbDamp, reverbMix) = (r.size, r.damping, r.mix)
     }
 }

@@ -169,3 +169,16 @@ import Testing
     for _ in 0..<40 { got += t.tick(30, listening: true, volume: 0.5, settings: s) } // capped right at the limit
     #expect(got.isEmpty)
 }
+
+@Test func reverbPresetsDriveTheSlider() {
+    var s = Settings()
+    #expect(s.reverbChoice == "Off")
+    s.chooseReverb("Hall")
+    #expect(s.reverbChoice == "Hall" && s.reverbMix == 0.3)
+    s.chooseReverb("Small Room")
+    #expect(s.reverbChoice == "Small Room" && s.reverbMix == 0.12) // a different amount, not left behind
+    s.reverbMix = 0.5                                              // fine-tuning keeps the room
+    #expect(s.reverbChoice == "Small Room")
+    s.chooseReverb("Off")
+    #expect(s.reverbChoice == "Off" && s.reverbMix == 0)
+}

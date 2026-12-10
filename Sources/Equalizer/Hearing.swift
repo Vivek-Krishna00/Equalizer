@@ -111,7 +111,7 @@ final class HearingMonitor {
 
     init(store: Store) {
         self.store = store
-        UNUserNotificationCenter.current().delegate = ShowWhileActive.shared
+        if Self.canNotify { UNUserNotificationCenter.current().delegate = ShowWhileActive.shared }
         today = history[Self.day(Date())] ?? 0
         if store.settings.hearing.enabled, !CommandLine.arguments.contains("--snapshot") { requestPermission() }
         timer = Timer.scheduledTimer(withTimeInterval: Self.interval, repeats: true) { [weak self] _ in
@@ -154,7 +154,7 @@ final class HearingMonitor {
             let content = UNMutableNotificationContent()
             content.title = "Volume limited to \(Int((h.loudVolume * 100).rounded()))%"
             content.body = "That's your headphone limit. You can change it on the Hearing page."
-            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "cap", content: content, trigger: nil))
+            if Self.canNotify { UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "cap", content: content, trigger: nil)) }
         }
     }
 
@@ -163,7 +163,11 @@ final class HearingMonitor {
     /// Seconds per day ("yyyy-MM-dd"), last 30 days.
     var history: [String: Double] { defaults.dictionary(forKey: "listening") as? [String: Double] ?? [:] }
 
+    /// Notifications need a real app bundle; the bare debug binary (snapshots, tests) would crash.
+    static let canNotify = Bundle.main.bundleIdentifier != nil
+
     func requestPermission() {
+        guard Self.canNotify else { return }
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, error in
             DispatchQueue.main.async { [weak self] in
                 self?.notificationsAllowed = granted
@@ -207,6 +211,7 @@ final class HearingMonitor {
     func test() { notify(.takeBreak(minutes: 60), device: AudioEngine.defaultOutput()?.name ?? "headphones") }
 
     private func notify(_ r: Reminder, device: String) {
+        guard Self.canNotify else { return }
         let content = UNMutableNotificationContent()
         switch r {
         case .takeBreak(let m):
